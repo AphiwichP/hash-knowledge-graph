@@ -55,6 +55,8 @@ gcloud container clusters get-credentials sre-lab-cluster \
 kubectl get nodes -w
 ```
 
+<!-- 📸 รูปแนะนำ: screenshot ผลลัพธ์ `kubectl get nodes` แสดง 3 nodes STATUS=Ready -->
+
 ---
 
 ## Step 2 — Create Namespace และ Secrets
@@ -288,14 +290,21 @@ kubectl get svc -n ai-platform | grep LoadBalancer
 <KRATOS_IP>      hash-kratos-public
 ```
 
+<!-- 📸 รูปแนะนำ: screenshot ผลลัพธ์ `kubectl get pods -n ai-platform` แสดงทุก pod STATUS=Running -->
+
 ---
 
 ## Step 11 — Sign Up ผู้ใช้แรก
 
 1. เปิด browser ไปที่ `http://hash-frontend/signup`
-2. กรอก email และ password
-3. กด Sign Up — ระบบจะ redirect ไปหน้า verify email
-4. ดึง verification code จาก Kratos admin:
+
+<!-- 📸 รูปแนะนำ: screenshot หน้า signup ของ HASH (http://hash-frontend/signup) -->
+
+2. กรอก email และ password แล้วกด Sign Up
+
+<!-- 📸 รูปแนะนำ: screenshot หน้า "VERIFY YOUR EMAIL ADDRESS" หลังกด Sign Up สำเร็จ -->
+
+3. ดึง verification code จาก Kratos admin:
 
 ```bash
 kubectl exec -n ai-platform deployment/hash-kratos -- \
@@ -303,15 +312,21 @@ kubectl exec -n ai-platform deployment/hash-kratos -- \
   python3 -m json.tool | grep -A3 "body"
 ```
 
-5. นำ code ไปกรอกในหน้า verify หรือเปิด link จาก body โดยตรง
-6. กรอก Display Name และ Username — กด Continue
-7. เข้า dashboard ได้แล้ว
+4. นำ code ไปกรอกในหน้า verify แล้วกด Submit
+
+<!-- 📸 รูปแนะนำ: screenshot หน้า "Thanks for confirming your account" พร้อม Step One: Email address verified ติ๊กถูก -->
+
+5. กรอก Display Name และ Username แล้วกด Continue
+
+<!-- 📸 รูปแนะนำ: screenshot HASH dashboard หลัง login สำเร็จ แสดง Home, Entities, Types ในเมนูซ้าย -->
 
 ---
 
 ## Step 12 — สร้าง Entity Types (Ontology)
 
 ไปที่ `http://hash-frontend/types` → **Create type +** → Entity Type
+
+<!-- 📸 รูปแนะนำ: screenshot หน้า Types แสดง "0 in your webs" ก่อนเริ่มสร้าง -->
 
 ### 12.1 Category
 
@@ -320,6 +335,8 @@ kubectl exec -n ai-platform deployment/hash-kratos -- \
 - **Description:** `A hierarchical grouping for organizing products into logical sections`
 - **Properties:** Name (Text), Description (Text)
 - **Links:** Has Parent → Category
+
+<!-- 📸 รูปแนะนำ: screenshot หน้า editor ของ Category entity type แสดง Properties และ Links ครบ ก่อนกด Create -->
 
 ### 12.2 Supplier
 
@@ -336,11 +353,15 @@ kubectl exec -n ai-platform deployment/hash-kratos -- \
 - **Properties:** Name (Text), Description (Text), Brand (Text), SKU (Text), Price (Number), Quantity (Number)
 - **Links:** Belongs To → Category, Supplied By → Supplier
 
+<!-- 📸 รูปแนะนำ: screenshot หน้า editor ของ Product entity type แสดง Properties ครบ 6 ตัว + Links 2 ตัว (Belongs To → Category, Supplied By → Supplier) -->
+
+<!-- 📸 รูปแนะนำ: screenshot หน้า Types list แสดง "3 in your webs" (Category, Supplier, Product) -->
+
 ---
 
 ## Step 13 — Ingest Data
 
-ไปที่ `http://hash-frontend/entities` → **Create new entity +**
+ไปที่ `http://hash-frontend/entities` → **Create new entity +** → เลือก type
 
 ### Categories (สร้างก่อน)
 
@@ -366,6 +387,10 @@ kubectl exec -n ai-platform deployment/hash-kratos -- \
 | Sony WH-1000XM5 | Sony | ELEC-HEAD-001 | 12900 | 25 | Electronics | TechCorp Thailand |
 | Levi's 501 Jeans | Levi's | CLTH-JEANS-001 | 2490 | 100 | Clothing | FashionHub Co. |
 | Uniqlo Heattech Shirt | Uniqlo | CLTH-SHIRT-001 | 690 | 200 | Clothing | FashionHub Co. |
+
+<!-- 📸 รูปแนะนำ: screenshot หน้า entity detail ของ iPhone 15 แสดง Properties ครบ (brand, price, sku, quantity) + Outgoing Links: Belongs To → Electronics, Supplied By → TechCorp Thailand -->
+
+<!-- 📸 รูปแนะนำ: screenshot หน้า Entities list แสดง entities ทั้งหมด (Categories + Suppliers + Products) ในตาราง -->
 
 ---
 
@@ -403,6 +428,8 @@ curl -s http://$RAG_IP:8000/query \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['answer'])"
 ```
 
+<!-- 📸 รูปแนะนำ: screenshot terminal แสดงผลลัพธ์ RAG query ที่ Claude ตอบถูกต้อง เช่น "Sony WH-1000XM5 ราคา 12,900 บาท" -->
+
 ---
 
 ## Step 15 — Monitoring
@@ -417,6 +444,8 @@ kubectl get secret prometheus-grafana -n monitoring \
 ```
 
 เปิด `http://localhost:3000` → Dashboards → **Kubernetes / Compute Resources / Namespace (Pods)** → namespace: `ai-platform`
+
+<!-- 📸 รูปแนะนำ: screenshot Grafana dashboard "Kubernetes / Compute Resources / Namespace (Pods)" แสดง CPU/Memory usage ของ namespace ai-platform พร้อม pod list -->
 
 ---
 
@@ -439,6 +468,8 @@ rag-bridge: {"status":"ok"}
 kratos:     {"status":"ok"}
 redis:      PONG
 ```
+
+<!-- 📸 รูปแนะนำ: screenshot terminal แสดงผล Smoke Test ทุกบรรทัดผ่านครบ -->
 
 ---
 

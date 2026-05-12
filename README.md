@@ -1,4 +1,4 @@
-# HASH Knowledge Graph — GKE Deployment Runbook
+# HASH Knowledge Graph — GKE Deployment Runbook.
 
 Self-hosted [HASH](https://hash.ai) knowledge graph on Google Kubernetes Engine พร้อม RAG integration ผ่าน Anthropic Claude
 

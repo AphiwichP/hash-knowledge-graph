@@ -1,26 +1,40 @@
-# Secrets & personal notes
+# HASH source code (ขนาดใหญ่มาก ไม่ต้อง push)
+hash/
+
+# Personal notes & private docs
 CLAUDE.md
 runbook-custom-*.md
 pause-resume.md
 usecase.md
 work-log-*.md
-*.env
-*.key
 
-# Build artifacts
+# Kubernetes secrets (ห้าม commit เด็ดขาด)
+k8s/secrets.yaml
+values.yaml
+*.key
+*.pem
+.env
+.env.*
+
+# Node.js
 node_modules/
 yarn.lock
 .next/
 dist/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Build artifacts
 target/
 *.log
+*.tmp
 
 # OS / Editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Kubernetes secrets (never commit)
-k8s/secrets.yaml
-values.yaml

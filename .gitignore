@@ -1,0 +1,26 @@
+# Secrets & personal notes
+CLAUDE.md
+runbook-custom-*.md
+pause-resume.md
+usecase.md
+work-log-*.md
+*.env
+*.key
+
+# Build artifacts
+node_modules/
+yarn.lock
+.next/
+dist/
+target/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Kubernetes secrets (never commit)
+k8s/secrets.yaml
+values.yaml

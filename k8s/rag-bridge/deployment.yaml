@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hash-rag-bridge
+  namespace: ai-platform
+  labels:
+    app: hash-rag-bridge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hash-rag-bridge
+  template:
+    metadata:
+      labels:
+        app: hash-rag-bridge
+    spec:
+      containers:
+        - name: hash-rag-bridge
+          image: asia-southeast1-docker.pkg.dev/sre-lab-493007/cadence/hash-rag-bridge:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PG_HOST
+              value: hash-postgres-postgresql
+            - name: PG_DB
+              value: graph
+            - name: PG_USER
+              value: postgres
+            - name: PG_PASS
+              value: postgres
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openclaw-env-secret
+                  key: ANTHROPIC_API_KEY
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hash-rag-bridge
+  namespace: ai-platform
+spec:
+  selector:
+    app: hash-rag-bridge
+  ports:
+    - port: 8000
+      targetPort: 8000
+  type: LoadBalancer

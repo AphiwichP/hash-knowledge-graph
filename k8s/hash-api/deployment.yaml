@@ -1,0 +1,103 @@
+## hash-api — Node.js GraphQL API
+## ต้อง build image ก่อน (Step 10.4)
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hash-api
+  namespace: ai-platform
+  labels:
+    app: hash-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hash-api
+  template:
+    metadata:
+      labels:
+        app: hash-api
+    spec:
+      containers:
+        - name: hash-api
+          image: asia-southeast1-docker.pkg.dev/sre-lab-493007/cadence/hash-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5001
+              name: http
+          env:
+            - name: NODE_ENV
+              value: development
+            - name: POSTGRES_HOST
+              value: hash-postgres-postgresql
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hash-secrets
+                  key: POSTGRES_PASSWORD
+            - name: HASH_REDIS_HOST
+              value: hash-redis-master
+            - name: HASH_REDIS_PORT
+              value: "6379"
+            - name: HASH_GRAPH_HTTP_HOST
+              value: hash-graph
+            - name: HASH_GRAPH_HTTP_PORT
+              value: "4000"
+            - name: HASH_KRATOS_PUBLIC_URL
+              value: http://hash-kratos-public:4433
+            - name: HASH_KRATOS_ADMIN_URL
+              value: http://hash-kratos-admin:4434
+            - name: HASH_HYDRA_PUBLIC_URL
+              value: http://hash-hydra-public:4444
+            - name: HASH_HYDRA_ADMIN_URL
+              value: http://hash-hydra-admin:4445
+            - name: HASH_TEMPORAL_SERVER_HOST
+              value: http://hash-temporal-frontend
+            - name: HASH_TEMPORAL_SERVER_PORT
+              value: "7233"
+            - name: HASH_EMAIL_TRANSPORTER
+              value: dummy
+            - name: FRONTEND_URL
+              value: http://hash-frontend
+            - name: KRATOS_API_KEY
+              value: dev-kratos-api-key
+          envFrom:
+            - secretRef:
+                name: hash-secrets
+          volumeMounts:
+            - name: uploads
+              mountPath: /usr/local/src/var/uploads
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5001
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: uploads
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hash-api
+  namespace: ai-platform
+spec:
+  type: LoadBalancer
+  selector:
+    app: hash-api
+  ports:
+    - name: http
+      port: 5001
+      targetPort: 5001

@@ -1,0 +1,133 @@
+## hash-graph — Rust Graph API
+## ต้อง build image ก่อน (Step 10.4)
+## docker build -t asia-southeast1-docker.pkg.dev/sre-lab-493007/cadence/hash-graph:latest .
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hash-graph
+  namespace: ai-platform
+  labels:
+    app: hash-graph
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hash-graph
+  template:
+    metadata:
+      labels:
+        app: hash-graph
+    spec:
+      initContainers:
+        - name: migrate
+          image: asia-southeast1-docker.pkg.dev/sre-lab-493007/cadence/hash-graph:latest
+          command: ["/usr/local/bin/hash-graph", "migrate"]
+          args:
+            - --user
+            - postgres
+            - --password
+            - postgres
+          env:
+            - name: HASH_GRAPH_PG_HOST
+              value: hash-postgres-postgresql
+            - name: HASH_GRAPH_PG_PORT
+              value: "5432"
+            - name: HASH_GRAPH_PG_DATABASE
+              value: graph
+            - name: HASH_GRAPH_PG_USER
+              valueFrom:
+                secretKeyRef:
+                  name: hash-secrets
+                  key: HASH_GRAPH_PG_USER
+            - name: HASH_GRAPH_PG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hash-secrets
+                  key: HASH_GRAPH_PG_PASSWORD
+
+      containers:
+        - name: type-fetcher
+          image: asia-southeast1-docker.pkg.dev/sre-lab-493007/cadence/hash-graph:latest
+          imagePullPolicy: Always
+          command: ["/usr/local/bin/hash-graph", "type-fetcher"]
+          ports:
+            - containerPort: 4455
+              name: type-fetcher
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+        - name: hash-graph
+          image: asia-southeast1-docker.pkg.dev/sre-lab-493007/cadence/hash-graph:latest
+          imagePullPolicy: Always
+          command: ["/usr/local/bin/hash-graph", "server"]
+          ports:
+            - containerPort: 4000
+              name: http
+            - containerPort: 4001
+              name: admin
+            - containerPort: 4455
+              name: type-fetcher
+          env:
+            - name: HASH_GRAPH_HTTP_HOST
+              value: "0.0.0.0"
+            - name: HASH_GRAPH_RPC_HOST
+              value: "0.0.0.0"
+            - name: HASH_GRAPH_PG_HOST
+              value: hash-postgres-postgresql
+            - name: HASH_GRAPH_PG_PORT
+              value: "5432"
+            - name: HASH_GRAPH_PG_DATABASE
+              value: graph
+            - name: HASH_GRAPH_PG_USER
+              valueFrom:
+                secretKeyRef:
+                  name: hash-secrets
+                  key: HASH_GRAPH_PG_USER
+            - name: HASH_GRAPH_PG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hash-secrets
+                  key: HASH_GRAPH_PG_PASSWORD
+            - name: HASH_GRAPH_ALLOWED_URL_DOMAIN_PATTERN
+              valueFrom:
+                configMapKeyRef:
+                  name: hash-config
+                  key: HASH_GRAPH_ALLOWED_URL_DOMAIN_PATTERN
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hash-graph
+  namespace: ai-platform
+spec:
+  selector:
+    app: hash-graph
+  ports:
+    - name: http
+      port: 4000
+      targetPort: 4000
+    - name: admin
+      port: 4001
+      targetPort: 4001
+    - name: type-fetcher
+      port: 4455
+      targetPort: 4455
